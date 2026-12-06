@@ -5,10 +5,14 @@ on:
     branches: [ "main", "master" ]
   pull_request:
     branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
-    name: Build Release APK
+    name: Build & Publish APK
     runs-on: ubuntu-latest
 
     steps:
@@ -21,25 +25,49 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore debug keystore
+        run: |
+          if [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkey -v -keystore debug.keystore \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build Debug APK with Gradle
+      - name: Build Pune Pulse APK
         run: ./gradlew assembleDebug
 
-      - name: Build Release APK with Gradle
-        run: ./gradlew assembleRelease
-        continue-on-error: true
+      - name: Prepare PunePulse.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk PunePulse.apk
 
-      - name: Upload Debug APK Artifact
+      - name: Upload APK Workflow Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PunePulse-Debug-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: PunePulse-APK
+          path: PunePulse.apk
 
-      - name: Upload Release APK Artifact
-        uses: actions/upload-artifact@v4
+      - name: Publish Latest APK to GitHub Releases
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
         with:
-          name: PunePulse-Release-APK
-          path: app/build/outputs/apk/release/app-release.apk
-        continue-on-error: true
+          tag_name: latest
+          name: "Pune Pulse — Latest Android APK"
+          body: |
+            ### 🚩 Pune Pulse Android APK
+            Automatically built from commit `${{ github.sha }}`.
+
+            **How to install:**
+            1. Tap **PunePulse.apk** below to download.
+            2. Open the downloaded `.apk` file on your Android phone.
+            3. Allow **"Install from unknown sources"** if prompted, then tap **Install**.
+          files: PunePulse.apk
+          overwrite_files: true
+          make_latest: true

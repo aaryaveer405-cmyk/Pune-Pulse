@@ -1,0 +1,87 @@
+<div align="center">
+
+<img src="app/src/main/res/drawable/pune_pulse_crest_ultra_1796540255093.jpg" alt="Pune Pulse Logo" width="120" style="border-radius: 24px;" />
+
+# 🚩 Pune Pulse
+
+**Fast, bilingual Gen Z local news, live weather, AQI, civic alerts, videos & political cartoons for Pune — in English 🇬🇧 & मराठी 🚩**
+
+[![Download APK](https://img.shields.io/badge/Download_APK-PunePulse.apk-FF7A00?style=for-the-badge&logo=android&logoColor=white)](../../releases/latest/download/PunePulse.apk)
+[![Latest Release](https://img.shields.io/badge/GitHub-Releases-111111?style=for-the-badge&logo=github)](../../releases/latest)
+[![Build Workflow](https://img.shields.io/badge/Actions-Build_APK-22C55E?style=for-the-badge&logo=githubactions&logoColor=white)](../../actions)
+
+</div>
+
+---
+
+## 📲 Download & Install on Android
+
+### Option 1: One-Click Direct APK Download (Recommended)
+1. Tap the **[Download APK](../../releases/latest/download/PunePulse.apk)** button above (or open the **[Releases](../../releases/latest)** page on the right sidebar).
+2. Download **`PunePulse.apk`** to your Android phone.
+3. Open the downloaded `.apk` file, allow **"Install from this source"** if prompted, and tap **Install**.
+
+### Option 2: Download from GitHub Actions
+If you just pushed code and the Release isn't live yet:
+1. Open the **[Actions](../../actions)** tab at the top of the repo.
+2. Click the latest **Build Pune Pulse Android APK** run (or click **Run workflow** to trigger a fresh build).
+3. Scroll down to **Artifacts** and download **`PunePulse-APK`**.
+
+---
+
+## ✨ What's Inside Pune Pulse
+
+- **🔥 Real-Time Pune News Feed** — Merges English & Marathi updates from Google News RSS (EN/मराठी), Bing News, Punekar News, Pune Mirror, Hindustan Times, Indian Express, Times of India, Lokmat, Maharashtra Times, Loksatta, and Sakal.
+- **🏙️ Hyperlocal Area Coverage** — Dedicated feeds & tags across **Pune City**, **PCMC**, and **Rural Pune**, plus 12 instant category filters (`All`, `Pune City`, `PCMC`, `Rural`, `Traffic`, `Crime`, `Politics`, `Education`, `Jobs`, `Sports`, `Events`, `Water Cut`).
+- **🚨 Breaking Ticker & Top 5** — Swipeable Top 5 hero stories and a live breaking ticker for news from the last hour.
+- **🌦️ Live Weather & AQI** — Real-time temperature, hourly & daily forecast, weather condition badges, and air quality tips powered by Open-Meteo.
+- **🎥 Pune Videos & 🎭 Satire Cartoons** — News video stream from Marathi & English broadcasters (ABP Majha, TV9 Marathi, Saam TV, Zee 24 Taas, Pune Mirror, Punekar News) plus political/civic cartoons refreshed every 15 minutes.
+- **🚦 Civic Extras** — Quick updates for Pune traffic, water cuts, and power alerts.
+- **🎨 5 Custom Moods** — **Midnight 🖤** (Pure AMOLED `#000000` default), **Clean ☁️**, **Saffron 🚩**, **Monsoon 🌧️**, and **Sunset 🌆**.
+- **🇬🇧 / मराठी Bilingual UI** — Switch interface language & news language filter anytime; first-launch onboarding saves everything 100% locally on your device.
+- **⚡ Smooth & Low-End Friendly** — Zero-shadow flat AMOLED cards, 60fps spring animations, smooth neon crest splash screen, authentic-only article images (no stock/fake placeholders), and Data Saver mode.
+
+---
+
+## 🔒 Privacy First
+
+- All preferences (name, age, language, mood, bookmarks) stay **100% local on your device** via Jetpack DataStore.
+- No account login required, no analytics trackers, and no personal data uploaded anywhere.
+
+---
+
+## 🛠️ Build Locally (Android Studio / Gradle)
+
+Requirements: **JDK 17** and **Android SDK (compileSdk 36, minSdk 24)**.
+
+```bash
+# Clone the repo
+git clone <your-repo-url>
+cd Pune-Pulse
+
+# Restore debug keystore (or let Gradle/keytool create one)
+base64 -d debug.keystore.base64 > debug.keystore
+
+# Build the installable APK
+./gradlew assembleDebug
+```
+
+The generated APK will be at:
+`app/build/outputs/apk/debug/app-debug.apk`
+
+---
+
+## 🧱 Tech Stack
+
+- **Language:** Kotlin
+- **UI:** Jetpack Compose + Material 3 + Poppins / Noto Sans Devanagari / JetBrains Mono
+- **Networking & Images:** OkHttp + Coil
+- **Local Storage:** Jetpack DataStore Preferences
+- **Location & Weather:** Google Play Services Location + Open-Meteo API
+- **CI/CD:** GitHub Actions (`.github/workflows/build_apk.yml`)
+
+---
+
+## 👨‍💻 Developer
+
+Built with 🧡 in Pune by **Aaryaveer** ([@aaryaveer_gargote](https://instagram.com/aaryaveer_gargote))
