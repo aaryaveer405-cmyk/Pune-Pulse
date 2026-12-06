@@ -7,7 +7,7 @@
 **Fast, bilingual Gen Z local news, live weather, AQI, civic alerts, videos & political cartoons for Pune — in English 🇬🇧 & मराठी 🚩**
 
 <!-- DOWNLOAD_BADGES_START -->
-[![Download APK](https://img.shields.io/badge/Download_APK-PunePulse.apk-FF7A00?style=for-the-badge&logo=android&logoColor=white)](https://github.com/aaryaveer405-cmyk/Pune-news-/releases/latest/download/PunePulse.apk)
+[![Download APK](https://img.shields.io/badge/Download_APK-v2.6.0-FF7A00?style=for-the-badge&logo=android&logoColor=white)](https://github.com/aaryaveer405-cmyk/Pune-news-/releases/latest)
 [![Latest Release](https://img.shields.io/badge/GitHub-Releases-111111?style=for-the-badge&logo=github)](https://github.com/aaryaveer405-cmyk/Pune-news-/releases/latest)
 [![Build Workflow](https://img.shields.io/badge/Actions-Build_APK-22C55E?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/aaryaveer405-cmyk/Pune-news-/actions)
 <!-- DOWNLOAD_BADGES_END -->
@@ -16,13 +16,13 @@
 
 ---
 
-## 📲 Download & Install on Android
+## 📲 Download & Install on Android (v2.6.0)
 
 ### Option 1: Direct APK Download (Releases)
 <!-- DIRECT_LINK_START -->
-1. Tap the **[Download PunePulse.apk](https://github.com/aaryaveer405-cmyk/Pune-news-/releases/latest/download/PunePulse.apk)** button above (or open **[Releases](https://github.com/aaryaveer405-cmyk/Pune-news-/releases/latest)** on the right sidebar).
+1. Tap the **[Download APK (v2.6.0)](https://github.com/aaryaveer405-cmyk/Pune-news-/releases/latest)** button above (once the newest **Build & Release Pune Pulse APK** run finishes, it updates automatically to the direct `PunePulse-v2.6.0.apk` file).
 <!-- DIRECT_LINK_END -->
-2. Download **`PunePulse.apk`** to your Android phone.
+2. Download **`PunePulse-v2.6.0.apk`** to your Android phone.
 3. Open the downloaded `.apk` file, allow **"Install from this source"** if prompted, and tap **Install**.
 
 ### Option 2: Download from GitHub Actions
@@ -30,21 +30,21 @@
 1. Open the **[Actions](https://github.com/aaryaveer405-cmyk/Pune-news-/actions)** tab at the top of the repo.
 <!-- ACTIONS_LINK_END -->
 2. Click the latest **Build & Release Pune Pulse APK** run (or click **Run workflow** to trigger a build).
-3. Scroll down to **Artifacts** and download **`PunePulse-APK`**.
+3. Scroll down to **Artifacts** and download **`PunePulse-v2.6.0-APK`**.
 
 ---
 
-## ✨ What's Inside Pune Pulse
+## ✨ What's Inside Pune Pulse v2.6.0
 
-- **🔥 Real-Time Pune News Feed** — Merges English & Marathi updates from Google News RSS (EN/मराठी), Bing News, Punekar News, Pune Mirror, Hindustan Times, Indian Express, Times of India, Lokmat, Maharashtra Times, Loksatta, and Sakal.
-- **🏙️ Hyperlocal Area Coverage** — Dedicated feeds & tags across **Pune City**, **PCMC**, and **Rural Pune**, plus 12 instant category filters (`All`, `Pune City`, `PCMC`, `Rural`, `Traffic`, `Crime`, `Politics`, `Education`, `Jobs`, `Sports`, `Events`, `Water Cut`).
-- **🚨 Breaking Ticker & Top 5** — Swipeable Top 5 hero stories and a live breaking ticker for news from the last hour.
+- **🔥 Real-Time Pune News Feed** — Merges English & Marathi updates from 20+ websites including Google News RSS (EN/मराठी), Bing News, NDTV Cities, News18 लोकमत, ABP माझा, TV9 मराठी, Zee 24 तास, Mid-Day Pune, Free Press Journal, Deccan Herald, Punekar News, Pune Mirror, Hindustan Times, Indian Express, Times of India, Lokmat, Maharashtra Times, Loksatta, Sakal, and Saam TV.
+- **🏙️ Hyperlocal Area Coverage** — Dedicated feeds & tags across 39 areas in **Pune City**, **PCMC**, and **Rural Pune**, plus 12 instant category filters (`All`, `Pune City`, `PCMC`, `Rural`, `Traffic`, `Crime`, `Politics`, `Education`, `Jobs`, `Sports`, `Events`, `Water Cut`).
+- **🚨 Breaking Ticker & Top 5** — Swipeable 3D Top 5 hero stories with animated capsule dots and a live breaking ticker for news from the last hour.
 - **🌦️ Live Weather & AQI** — Real-time temperature, hourly & daily forecast, weather condition badges, and air quality tips powered by Open-Meteo.
-- **🎥 Pune Videos & 🎭 Satire Cartoons** — News video stream from Marathi & English broadcasters (ABP Majha, TV9 Marathi, Saam TV, Zee 24 Taas, Pune Mirror, Punekar News) plus political/civic cartoons refreshed every 15 minutes.
+- **🎥 Pune Videos & 🎭 Satire Cartoons** — News video stream from Marathi & English broadcasters plus political & civic cartoons from 11+ cartoonists & satire RSS feeds (Satish Acharya, The Hindu Cartoons, Indian Express Cartoons, Manjul, Amul, Marmik, MNS, Marathi satire) auto-updated every 15 minutes.
 - **🚦 Civic Extras** — Quick updates for Pune traffic, water cuts, and power alerts.
 - **🎨 5 Custom Moods** — **Midnight 🖤** (Pure AMOLED `#000000` default), **Clean ☁️**, **Saffron 🚩**, **Monsoon 🌧️**, and **Sunset 🌆**.
 - **🇬🇧 / मराठी Bilingual UI** — Switch interface language & news language filter anytime; first-launch onboarding saves everything 100% locally on your device.
-- **⚡ Smooth & Low-End Friendly** — Zero-shadow flat AMOLED cards, 60fps spring animations, smooth neon crest splash screen, authentic-only article images (no stock/fake placeholders), and Data Saver mode.
+- **⚡ Smooth & Low-End Friendly** — Zero-shadow flat AMOLED cards, 60fps spring & shimmer animations, smooth neon crest splash screen, authentic-only article images (no stock/fake placeholders), and Data Saver mode.
 
 ---
 
