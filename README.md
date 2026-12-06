@@ -7,7 +7,7 @@
 **Fast, bilingual Gen Z local news, live weather, AQI, civic alerts, videos & political cartoons for Pune — in English 🇬🇧 & मराठी 🚩**
 
 <!-- DOWNLOAD_BADGES_START -->
-[![Download APK](https://img.shields.io/badge/Download_APK-v2.6.0_(PunePulse-v2.6.0.apk)-FF7A00?style=for-the-badge&logo=android&logoColor=white)](https://github.com/aaryaveer405-cmyk/Pune-news-/releases/download/v2.6.0-b7/PunePulse-v2.6.0.apk)
+[![Download APK](https://img.shields.io/badge/Download_APK-v2.6.0-FF7A00?style=for-the-badge&logo=android&logoColor=white)](https://github.com/aaryaveer405-cmyk/Pune-news-/releases/download/v2.6.0-b8/PunePulse-v2.6.0.apk)
 [![Latest Release](https://img.shields.io/badge/GitHub-Releases-111111?style=for-the-badge&logo=github)](https://github.com/aaryaveer405-cmyk/Pune-news-/releases/latest)
 [![Build Workflow](https://img.shields.io/badge/Actions-Build_APK-22C55E?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/aaryaveer405-cmyk/Pune-news-/actions)
 <!-- DOWNLOAD_BADGES_END -->
@@ -20,7 +20,7 @@
 
 ### Option 1: Direct APK Download (Releases)
 <!-- DIRECT_LINK_START -->
-1. Tap the **[Download PunePulse-v2.6.0.apk (v2.6.0)](https://github.com/aaryaveer405-cmyk/Pune-news-/releases/download/v2.6.0-b7/PunePulse-v2.6.0.apk)** button above (or open **[Releases](https://github.com/aaryaveer405-cmyk/Pune-news-/releases/latest)** on the right sidebar).
+1. Tap the **[Download PunePulse-v2.6.0.apk (v2.6.0)](https://github.com/aaryaveer405-cmyk/Pune-news-/releases/download/v2.6.0-b8/PunePulse-v2.6.0.apk)** button above (or open **[Releases](https://github.com/aaryaveer405-cmyk/Pune-news-/releases/latest)** on the right sidebar).
 <!-- DIRECT_LINK_END -->
 2. Download **`PunePulse-v2.6.0.apk`** to your Android phone.
 3. Open the downloaded `.apk` file, allow **"Install from this source"** if prompted, and tap **Install**.
