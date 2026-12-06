@@ -6,9 +6,11 @@
 
 **Fast, bilingual Gen Z local news, live weather, AQI, civic alerts, videos & political cartoons for Pune — in English 🇬🇧 & मराठी 🚩**
 
-[![Download APK](https://img.shields.io/badge/Download_APK-PunePulse.apk-FF7A00?style=for-the-badge&logo=android&logoColor=white)](../../releases/latest/download/PunePulse.apk)
-[![Latest Release](https://img.shields.io/badge/GitHub-Releases-111111?style=for-the-badge&logo=github)](../../releases/latest)
-[![Build Workflow](https://img.shields.io/badge/Actions-Build_APK-22C55E?style=for-the-badge&logo=githubactions&logoColor=white)](../../actions)
+<!-- DOWNLOAD_BADGES_START -->
+[![APK Auto-Builder](https://img.shields.io/badge/Build_APK-GitHub_Actions_Workflow-FF7A00?style=for-the-badge&logo=githubactions&logoColor=white)](.github/workflows/build_apk.yml)
+
+> **First-time setup:** Push these changes to GitHub (or open **Actions → Build & Release Pune Pulse APK → Run workflow**). Once the build completes (~2–3 min), the **Download APK (`PunePulse.apk`)** button here will automatically switch to your live GitHub Release link!
+<!-- DOWNLOAD_BADGES_END -->
 
 </div>
 
@@ -16,15 +18,18 @@
 
 ## 📲 Download & Install on Android
 
-### Option 1: One-Click Direct APK Download (Recommended)
-1. Tap the **[Download APK](../../releases/latest/download/PunePulse.apk)** button above (or open the **[Releases](../../releases/latest)** page on the right sidebar).
+### Option 1: Direct APK Download (Releases)
+<!-- DIRECT_LINK_START -->
+1. Wait ~2–3 minutes after pushing so GitHub Actions finishes building, or open the **Releases** section on the right sidebar of this GitHub repository and tap **`PunePulse.apk`**.
+<!-- DIRECT_LINK_END -->
 2. Download **`PunePulse.apk`** to your Android phone.
 3. Open the downloaded `.apk` file, allow **"Install from this source"** if prompted, and tap **Install**.
 
 ### Option 2: Download from GitHub Actions
-If you just pushed code and the Release isn't live yet:
-1. Open the **[Actions](../../actions)** tab at the top of the repo.
-2. Click the latest **Build Pune Pulse Android APK** run (or click **Run workflow** to trigger a fresh build).
+<!-- ACTIONS_LINK_START -->
+1. Open the **Actions** tab at the top of this GitHub repository (workflow file: [`.github/workflows/build_apk.yml`](.github/workflows/build_apk.yml)).
+<!-- ACTIONS_LINK_END -->
+2. Click the latest **Build & Release Pune Pulse APK** run (or click **Run workflow** to trigger a build).
 3. Scroll down to **Artifacts** and download **`PunePulse-APK`**.
 
 ---

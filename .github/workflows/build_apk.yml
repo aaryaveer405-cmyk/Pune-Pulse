@@ -1,10 +1,10 @@
-name: Build Pune Pulse Android APK
+name: Build & Release Pune Pulse APK
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches-ignore:
+      - "gh-pages"
   pull_request:
-    branches: [ "main", "master" ]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,12 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK Licenses
+        run: yes | sdkmanager --licenses > /dev/null || true
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -43,7 +49,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build Pune Pulse APK
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --no-daemon
 
       - name: Prepare PunePulse.apk
         run: cp app/build/outputs/apk/debug/app-debug.apk PunePulse.apk
@@ -55,7 +61,7 @@ jobs:
           path: PunePulse.apk
 
       - name: Publish Latest APK to GitHub Releases
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
@@ -67,7 +73,69 @@ jobs:
             **How to install:**
             1. Tap **PunePulse.apk** below to download.
             2. Open the downloaded `.apk` file on your Android phone.
-            3. Allow **"Install from unknown sources"** if prompted, then tap **Install**.
+            3. Allow **"Install from this source"** if prompted, then tap **Install**.
           files: PunePulse.apk
           overwrite_files: true
           make_latest: true
+
+      - name: Update README Download Links with Exact Repository URL
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        continue-on-error: true
+        run: |
+          REPO="${{ github.repository }}"
+          python3 - <<PY
+          import re
+          import textwrap
+
+          repo = "${REPO}"
+          with open("README.md", "r", encoding="utf-8") as f:
+              content = f.read()
+
+          block = textwrap.dedent(f"""\
+          <!-- DOWNLOAD_BADGES_START -->
+          [![Download APK](https://img.shields.io/badge/Download_APK-PunePulse.apk-FF7A00?style=for-the-badge&logo=android&logoColor=white)](https://github.com/{repo}/releases/latest/download/PunePulse.apk)
+          [![Latest Release](https://img.shields.io/badge/GitHub-Releases-111111?style=for-the-badge&logo=github)](https://github.com/{repo}/releases/latest)
+          [![Build Workflow](https://img.shields.io/badge/Actions-Build_APK-22C55E?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/{repo}/actions)
+          <!-- DOWNLOAD_BADGES_END -->""")
+
+          direct_block = textwrap.dedent(f"""\
+          <!-- DIRECT_LINK_START -->
+          1. Tap the **[Download PunePulse.apk](https://github.com/{repo}/releases/latest/download/PunePulse.apk)** button above (or open **[Releases](https://github.com/{repo}/releases/latest)** on the right sidebar).
+          <!-- DIRECT_LINK_END -->""")
+
+          actions_block = textwrap.dedent(f"""\
+          <!-- ACTIONS_LINK_START -->
+          1. Open the **[Actions](https://github.com/{repo}/actions)** tab at the top of the repo.
+          <!-- ACTIONS_LINK_END -->""")
+
+          new_content = re.sub(
+              r"<!-- DOWNLOAD_BADGES_START -->.*?<!-- DOWNLOAD_BADGES_END -->",
+              block,
+              content,
+              flags=re.S,
+          )
+          new_content = re.sub(
+              r"<!-- DIRECT_LINK_START -->.*?<!-- DIRECT_LINK_END -->",
+              direct_block,
+              new_content,
+              flags=re.S,
+          )
+          new_content = re.sub(
+              r"<!-- ACTIONS_LINK_START -->.*?<!-- ACTIONS_LINK_END -->",
+              actions_block,
+              new_content,
+              flags=re.S,
+          )
+
+          if new_content != content:
+              with open("README.md", "w", encoding="utf-8") as f:
+                  f.write(new_content)
+          PY
+
+          if ! git diff --quiet README.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "docs: link README download buttons to live APK release [skip ci]"
+            git push
+          fi
