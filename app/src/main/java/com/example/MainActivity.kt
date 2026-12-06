@@ -9,6 +9,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
@@ -324,81 +325,91 @@ fun PunePulseRoot(viewModel: PunePulseViewModel = viewModel()) {
                                 }
 
                                 Box(modifier = Modifier.weight(1f)) {
-                                    when (currentTab) {
-                                        MainTab.HOME -> {
-                                            HomeScreen(
-                                                prefs = prefs,
-                                                articles = filteredArticles,
-                                                allArticles = allArticles,
-                                                selectedCategory = selectedCategory,
-                                                weather = weather,
-                                                videos = videos,
-                                                cartoons = cartoons,
-                                                isRefreshing = isRefreshing,
-                                                isOffline = isOffline,
-                                                lastUpdatedMillis = lastUpdatedMillis,
-                                                onRefresh = { viewModel.refreshAll() },
-                                                onSelectCategory = { viewModel.selectCategory(it) },
-                                                onOpenArticle = { art ->
-                                                    overlayStack.add(AppOverlay.NewsDetail(art.id))
-                                                },
-                                                onOpenWeatherTab = { currentTab = MainTab.WEATHER },
-                                                onOpenVideo = { vid ->
-                                                    overlayStack.add(AppOverlay.VideoPlayer(vid))
-                                                },
-                                                onOpenCartoons = { overlayStack.add(AppOverlay.Cartoons) },
-                                                onOpenExtras = { overlayStack.add(AppOverlay.Extras) },
-                                                onOpenBookmarks = { overlayStack.add(AppOverlay.Bookmarks) }
-                                            )
-                                        }
+                                    AnimatedContent(
+                                        targetState = currentTab,
+                                        transitionSpec = {
+                                            (fadeIn(tween(220, easing = FastOutSlowInEasing)) +
+                                                scaleIn(tween(220, easing = FastOutSlowInEasing), initialScale = 0.98f))
+                                                .togetherWith(fadeOut(tween(150)))
+                                        },
+                                        label = "main_tab_transition"
+                                    ) { tab ->
+                                        when (tab) {
+                                            MainTab.HOME -> {
+                                                HomeScreen(
+                                                    prefs = prefs,
+                                                    articles = filteredArticles,
+                                                    allArticles = allArticles,
+                                                    selectedCategory = selectedCategory,
+                                                    weather = weather,
+                                                    videos = videos,
+                                                    cartoons = cartoons,
+                                                    isRefreshing = isRefreshing,
+                                                    isOffline = isOffline,
+                                                    lastUpdatedMillis = lastUpdatedMillis,
+                                                    onRefresh = { viewModel.refreshAll() },
+                                                    onSelectCategory = { viewModel.selectCategory(it) },
+                                                    onOpenArticle = { art ->
+                                                        overlayStack.add(AppOverlay.NewsDetail(art.id))
+                                                    },
+                                                    onOpenWeatherTab = { currentTab = MainTab.WEATHER },
+                                                    onOpenVideo = { vid ->
+                                                        overlayStack.add(AppOverlay.VideoPlayer(vid))
+                                                    },
+                                                    onOpenCartoons = { overlayStack.add(AppOverlay.Cartoons) },
+                                                    onOpenExtras = { overlayStack.add(AppOverlay.Extras) },
+                                                    onOpenBookmarks = { overlayStack.add(AppOverlay.Bookmarks) }
+                                                )
+                                            }
 
-                                        MainTab.SEARCH -> {
-                                            SearchScreen(
-                                                allArticles = allArticles,
-                                                appLanguage = prefs.appLanguage,
-                                                dataSaver = prefs.dataSaver,
-                                                onOpenArticle = { art ->
-                                                    overlayStack.add(AppOverlay.NewsDetail(art.id))
-                                                }
-                                            )
-                                        }
+                                            MainTab.SEARCH -> {
+                                                SearchScreen(
+                                                    allArticles = allArticles,
+                                                    appLanguage = prefs.appLanguage,
+                                                    dataSaver = prefs.dataSaver,
+                                                    onOpenArticle = { art ->
+                                                        overlayStack.add(AppOverlay.NewsDetail(art.id))
+                                                    }
+                                                )
+                                            }
 
-                                        MainTab.AREAS -> {
-                                            AreasScreen(
-                                                pinnedAreaId = prefs.pinnedAreaId,
-                                                appLanguage = prefs.appLanguage,
-                                                onSelectArea = { area ->
-                                                    viewModel.loadAreaFeed(area)
-                                                    overlayStack.add(AppOverlay.AreaFeed(area))
-                                                },
-                                                onPinArea = { area ->
-                                                    viewModel.setPinnedArea(area.id)
-                                                }
-                                            )
-                                        }
+                                            MainTab.AREAS -> {
+                                                AreasScreen(
+                                                    pinnedAreaId = prefs.pinnedAreaId,
+                                                    appLanguage = prefs.appLanguage,
+                                                    onSelectArea = { area ->
+                                                        viewModel.loadAreaFeed(area)
+                                                        overlayStack.add(AppOverlay.AreaFeed(area))
+                                                    },
+                                                    onPinArea = { area ->
+                                                        viewModel.setPinnedArea(area.id)
+                                                    }
+                                                )
+                                            }
 
-                                        MainTab.WEATHER -> {
-                                            WeatherScreen(
-                                                weather = weather,
-                                                appLanguage = prefs.appLanguage,
-                                                onSelectArea = { viewModel.fetchWeatherForArea(it) },
-                                                onUseGpsCoordinates = { lat, lon ->
-                                                    viewModel.fetchWeatherForGps(lat, lon)
-                                                }
-                                            )
-                                        }
+                                            MainTab.WEATHER -> {
+                                                WeatherScreen(
+                                                    weather = weather,
+                                                    appLanguage = prefs.appLanguage,
+                                                    onSelectArea = { viewModel.fetchWeatherForArea(it) },
+                                                    onUseGpsCoordinates = { lat, lon ->
+                                                        viewModel.fetchWeatherForGps(lat, lon)
+                                                    }
+                                                )
+                                            }
 
-                                        MainTab.PROFILE -> {
-                                            ProfileScreen(
-                                                prefs = prefs,
-                                                bookmarksCount = bookmarks.size,
-                                                onOpenMeetDev = { overlayStack.add(AppOverlay.MeetDaDev) },
-                                                onOpenDonate = { overlayStack.add(AppOverlay.Donate) },
-                                                onOpenSettings = { overlayStack.add(AppOverlay.Settings) },
-                                                onOpenBookmarks = { overlayStack.add(AppOverlay.Bookmarks) },
-                                                onOpenCartoons = { overlayStack.add(AppOverlay.Cartoons) },
-                                                onOpenExtras = { overlayStack.add(AppOverlay.Extras) }
-                                            )
+                                            MainTab.PROFILE -> {
+                                                ProfileScreen(
+                                                    prefs = prefs,
+                                                    bookmarksCount = bookmarks.size,
+                                                    onOpenMeetDev = { overlayStack.add(AppOverlay.MeetDaDev) },
+                                                    onOpenDonate = { overlayStack.add(AppOverlay.Donate) },
+                                                    onOpenSettings = { overlayStack.add(AppOverlay.Settings) },
+                                                    onOpenBookmarks = { overlayStack.add(AppOverlay.Bookmarks) },
+                                                    onOpenCartoons = { overlayStack.add(AppOverlay.Cartoons) },
+                                                    onOpenExtras = { overlayStack.add(AppOverlay.Extras) }
+                                                )
+                                            }
                                         }
                                     }
 

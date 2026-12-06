@@ -1,7 +1,9 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -51,9 +53,11 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import kotlin.math.absoluteValue
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -347,13 +351,51 @@ fun HomeScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) { page ->
                                 val item = top5[page]
+                                val pageOffset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction).absoluteValue.coerceIn(0f, 1f)
                                 TopFiveHeroCard(
                                     article = item,
                                     rank = page + 1,
                                     isMarathi = isMarathi,
                                     dataSaver = prefs.dataSaver,
-                                    onClick = { onOpenArticle(item) }
+                                    onClick = { onOpenArticle(item) },
+                                    modifier = Modifier.graphicsLayer {
+                                        val s = 1f - (pageOffset * 0.055f)
+                                        scaleX = s
+                                        scaleY = s
+                                        alpha = 1f - (pageOffset * 0.28f)
+                                    }
                                 )
+                            }
+
+                            // Smooth expanding capsule page indicator
+                            if (top5.size > 1) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    repeat(top5.size) { idx ->
+                                        val isCurrent = pagerState.currentPage == idx
+                                        val dotWidth by animateDpAsState(
+                                            targetValue = if (isCurrent) 22.dp else 7.dp,
+                                            animationSpec = tween(250),
+                                            label = "pager_dot_w"
+                                        )
+                                        val dotColor by animateColorAsState(
+                                            targetValue = if (isCurrent) palette.accentSecondary else palette.divider,
+                                            animationSpec = tween(250),
+                                            label = "pager_dot_c"
+                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .padding(horizontal = 3.dp)
+                                                .height(6.dp)
+                                                .width(dotWidth)
+                                                .clip(CircleShape)
+                                                .background(dotColor)
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -378,17 +420,27 @@ fun HomeScreen(
                     ) {
                         items(NewsCategory.entries) { category ->
                             val selected = category == selectedCategory
+                            val chipBg by animateColorAsState(
+                                targetValue = if (selected) palette.accent else palette.surfaceCard,
+                                animationSpec = tween(200),
+                                label = "chip_bg"
+                            )
+                            val chipFg by animateColorAsState(
+                                targetValue = if (selected) palette.onAccent else palette.textPrimary,
+                                animationSpec = tween(200),
+                                label = "chip_fg"
+                            )
                             Surface(
                                 modifier = Modifier
                                     .testTag("category_chip_${category.id}")
                                     .bouncyClickable { onSelectCategory(category) },
                                 shape = CircleShape,
-                                color = if (selected) palette.accent else palette.surfaceCard
+                                color = chipBg
                             ) {
                                 Text(
                                     text = "${category.emoji} ${if (isMarathi) category.labelMr else category.labelEn}",
                                     style = MaterialTheme.typography.labelLarge.copy(
-                                        color = if (selected) palette.onAccent else palette.textPrimary,
+                                        color = chipFg,
                                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                                     ),
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
@@ -633,13 +685,14 @@ private fun TopFiveHeroCard(
     rank: Int,
     isMarathi: Boolean,
     dataSaver: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalMoodPalette.current
     val hasRealImage = !article.imageUrl.isNullOrBlank() && !dataSaver
 
     Surface(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(235.dp)
             .bouncyClickable(onClick = onClick),

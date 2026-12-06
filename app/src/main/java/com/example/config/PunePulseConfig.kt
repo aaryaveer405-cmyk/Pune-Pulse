@@ -12,7 +12,7 @@ object PunePulseConfig {
     const val CURRENTS_API_KEY: String = ""
 
     // Developer & Donate config
-    const val APP_VERSION: String = "1.0.0"
+    const val APP_VERSION: String = "2.6.0"
     const val DEV_NAME: String = "Aaryaveer"
     const val DEV_INSTAGRAM_HANDLE: String = "aaryaveer_gargote"
     const val DEV_INSTAGRAM_URL: String = "https://instagram.com/aaryaveer_gargote"
@@ -56,10 +56,21 @@ object PunePulseConfig {
         FeedSource("Hindustan Times", "https://www.hindustantimes.com/feeds/rss/cities/pune-news/rssfeed.xml", "en"),
         FeedSource("Indian Express", "https://indianexpress.com/section/cities/pune/feed/", "en"),
         FeedSource("Times of India", "https://timesofindia.indiatimes.com/rssfeeds/-2128821991.cms", "en"),
+        FeedSource("NDTV Cities", "https://feeds.feedburner.com/ndtvnews-cities-news", "en"),
+        FeedSource("News18 Cities", "https://www.news18.com/commonfeeds/v1/eng/rss/cities.xml", "en"),
+        FeedSource("Free Press Journal", "https://www.freepressjournal.in/stories.rss", "en"),
+        FeedSource("Mid-Day Pune", "https://www.mid-day.com/Resources/midday/rss/pune-news.xml", "en"),
+        FeedSource("Deccan Herald", "https://www.deccanherald.com/rss-feeds/india.xml", "en"),
         FeedSource("Lokmat", "https://www.lokmat.com/rss/pune-news/", "mr"),
+        FeedSource("News18 लोकमत", "https://lokmat.news18.com/rss/pune.xml", "mr"),
+        FeedSource("ABP माझा", "https://marathi.abplive.com/news/maharashtra/feed", "mr"),
+        FeedSource("TV9 मराठी", "https://www.tv9marathi.com/maharashtra/pune/feed", "mr"),
+        FeedSource("Zee 24 तास", "https://zeenews.india.com/marathi/maharashtra/pune.xml", "mr"),
         FeedSource("Maharashtra Times", "https://maharashtratimes.com/rssfeeds/4934144.cms", "mr"),
         FeedSource("Loksatta", "https://www.loksatta.com/pune/feed/", "mr"),
-        FeedSource("Sakal", "https://www.esakal.com/rss", "mr")
+        FeedSource("Sakal", "https://www.esakal.com/rss", "mr"),
+        FeedSource("Sakal Pune", "https://www.esakal.com/pune/rss", "mr"),
+        FeedSource("Saam TV", "https://www.saamtv.com/rss", "mr")
     )
 
     data class YouTubeSource(
@@ -86,8 +97,29 @@ object PunePulseConfig {
         val topic: String
     )
 
-    // Political & civic cartoon Instagram pages & satire sources
+    // Political & civic cartoon Instagram pages & satire websites
     val CARTOON_INSTAGRAM_PAGES: List<CartoonInstagramSource> = listOf(
+        CartoonInstagramSource(
+            handle = "@satishacharya",
+            displayNameEn = "Satish Acharya Cartoons",
+            displayNameMr = "सतीश आचार्य राजकीय व्यंगचित्रे",
+            url = "https://cartoonistsatish.com/",
+            topic = "Editorial"
+        ),
+        CartoonInstagramSource(
+            handle = "@manjul_toons",
+            displayNameEn = "MANJUL Political Cartoons",
+            displayNameMr = "मंजुल राजकीय व्यंगचित्र",
+            url = "https://www.instagram.com/manjul_toons/",
+            topic = "Politics"
+        ),
+        CartoonInstagramSource(
+            handle = "@amul_india",
+            displayNameEn = "Amul Topical Butter Cartoons",
+            displayNameMr = "अमूल टॉपिकल व्यंगचित्र",
+            url = "https://www.instagram.com/amul_india/",
+            topic = "Topical"
+        ),
         CartoonInstagramSource(
             handle = "@shivsena",
             displayNameEn = "Shiv Sena Political Cartoons",
@@ -117,6 +149,13 @@ object PunePulseConfig {
             topic = "Politics"
         ),
         CartoonInstagramSource(
+            handle = "@kureel_cartoons",
+            displayNameEn = "Sandeep Kureel Caricatures",
+            displayNameMr = "संदीप कुरील व्यंगचित्रे",
+            url = "https://www.instagram.com/explore/tags/indianpoliticalcartoons/",
+            topic = "Editorial"
+        ),
+        CartoonInstagramSource(
             handle = "@marathi_cartoons",
             displayNameEn = "Maharashtra Political & Civic Cartoons",
             displayNameMr = "महाराष्ट्र राजकीय व्यंगचित्र संग्रह",
@@ -139,13 +178,19 @@ object PunePulseConfig {
         )
     )
 
-    // Cartoon RSS / Satire feeds (publicly accessible feeds updated live)
+    // Cartoon RSS / Satire feeds (diverse cartoon websites + Maharashtra satire feeds)
     val CARTOON_RSS_FEEDS: List<String> = listOf(
+        "https://cartoonistsatish.com/feed/",
+        "https://www.thehindu.com/opinion/cartoon/feeder/default.rss",
+        "https://indianexpress.com/section/opinion/cartoons/feed/",
+        "https://www.hindustantimes.com/feeds/rss/opinion/columns/rssfeed.xml",
         "https://news.google.com/rss/search?q=%E0%A4%B5%E0%A5%8D%E0%A4%AF%E0%A4%82%E0%A4%97%E0%A4%9A%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%B0+%E0%A4%B6%E0%A4%BF%E0%A4%B5%E0%A4%B8%E0%A5%87%E0%A4%A8%E0%A4%BE+OR+%E0%A4%B8%E0%A4%BE%E0%A4%AE%E0%A4%A8%E0%A4%BE&hl=mr-IN&gl=IN&ceid=IN:mr",
         "https://news.google.com/rss/search?q=Maharashtra+political+cartoon+OR+Shiv+Sena+cartoon&hl=en-IN&gl=IN&ceid=IN:en",
         "https://news.google.com/rss/search?q=%E0%A4%B5%E0%A5%8D%E0%A4%AF%E0%A4%82%E0%A4%97%E0%A4%9A%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%B0+%E0%A4%AE%E0%A4%B9%E0%A4%BE%E0%A4%B0%E0%A4%BE%E0%A4%B7%E0%A5%8D%E0%A4%9F%E0%A5%8D%E0%A4%B0+OR+%E0%A4%B0%E0%A4%BE%E0%A4%9C%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A4%A3&hl=mr-IN&gl=IN&ceid=IN:mr",
         "https://news.google.com/rss/search?q=Pune+civic+satire+OR+cartoon&hl=en-IN&gl=IN&ceid=IN:en",
-        "https://news.google.com/rss/search?q=%E0%A4%B2%E0%A5%8B%E0%A4%95%E0%A4%B8%E0%A4%A4%E0%A5%8D%E0%A4%A4%E0%A4%BE+%E0%A4%89%E0%A4%B2%E0%A4%9F+%E0%A4%B8%E0%A5%81%E0%A4%B2%E0%A4%9F+%E0%A4%B5%E0%A5%8D%E0%A4%AF%E0%A4%82%E0%A4%97%E0%A4%9A%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%B0&hl=mr-IN&gl=IN&ceid=IN:mr"
+        "https://news.google.com/rss/search?q=%E0%A4%B2%E0%A5%8B%E0%A4%95%E0%A4%B8%E0%A4%A4%E0%A5%8D%E0%A4%A4%E0%A4%BE+%E0%A4%B5%E0%A5%8D%E0%A4%AF%E0%A4%82%E0%A4%97%E0%A4%9A%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%B0+OR+%E0%A4%B2%E0%A5%8B%E0%A4%95%E0%A4%AE%E0%A4%A4+%E0%A4%B5%E0%A5%8D%E0%A4%AF%E0%A4%82%E0%A4%97%E0%A4%9A%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%B0&hl=mr-IN&gl=IN&ceid=IN:mr",
+        "https://news.google.com/rss/search?q=Amul+topical+cartoon+OR+Satish+Acharya+cartoon&hl=en-IN&gl=IN&ceid=IN:en",
+        "https://news.google.com/rss/search?q=Raj+Thackeray+cartoon+OR+Marmik+cartoon&hl=en-IN&gl=IN&ceid=IN:en"
     )
 
     // All 39 Pune district areas (English + Marathi + coordinates)

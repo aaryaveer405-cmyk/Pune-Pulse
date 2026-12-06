@@ -308,8 +308,14 @@ class NewsService {
                             when (tag) {
                                 "title" -> title = parser.nextTextSafe()
                                 "link" -> {
+                                    val rel = parser.getAttributeValue(null, "rel").orEmpty()
+                                    val type = parser.getAttributeValue(null, "type").orEmpty()
                                     val href = parser.getAttributeValue(null, "href")
-                                    link = if (!href.isNullOrBlank()) href else parser.nextTextSafe()
+                                    if (rel == "enclosure" && type.startsWith("image") && !href.isNullOrBlank()) {
+                                        if (imageUrl == null) imageUrl = href
+                                    } else {
+                                        link = if (!href.isNullOrBlank()) href else parser.nextTextSafe()
+                                    }
                                 }
                                 "description", "summary", "content", "content:encoded" -> {
                                     val raw = parser.nextTextSafe()
@@ -330,11 +336,18 @@ class NewsService {
                                 "media:content", "media:thumbnail", "enclosure" -> {
                                     val candidate = parser.getAttributeValue(null, "url")
                                     val type = parser.getAttributeValue(null, "type").orEmpty()
+                                    val medium = parser.getAttributeValue(null, "medium").orEmpty()
                                     if (!candidate.isNullOrBlank() &&
                                         candidate.startsWith("http") &&
-                                        (type.isBlank() || type.startsWith("image") || tag != "enclosure")
+                                        (type.isBlank() || type.startsWith("image") || medium == "image" || tag != "enclosure")
                                     ) {
                                         if (imageUrl == null) imageUrl = candidate
+                                    }
+                                }
+                                "itunes:image" -> {
+                                    val href = parser.getAttributeValue(null, "href")
+                                    if (!href.isNullOrBlank() && href.startsWith("http") && imageUrl == null) {
+                                        imageUrl = href
                                     }
                                 }
                                 "news:image", "image" -> {
@@ -396,11 +409,22 @@ class NewsService {
     }
 
     private fun extractImageFromHtmlFragment(html: String): String? {
-        val match = Regex("""<img[^>]+src=["']([^"']+)["']""", RegexOption.IGNORE_CASE).find(html)
-        val url = match?.groupValues?.getOrNull(1)
-        return if (url != null && url.startsWith("http") && !url.contains("googleusercontent.com/s2/favicons")) {
-            url
-        } else null
+        val patterns = listOf(
+            Regex("""<img[^>]+data-src=["']([^"']+)["']""", RegexOption.IGNORE_CASE),
+            Regex("""<img[^>]+data-lazy-src=["']([^"']+)["']""", RegexOption.IGNORE_CASE),
+            Regex("""<img[^>]+src=["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+        )
+        for (regex in patterns) {
+            val url = regex.find(html)?.groupValues?.getOrNull(1)?.trim()
+            if (url != null && url.startsWith("http") &&
+                !url.contains("googleusercontent.com/s2/favicons") &&
+                !url.contains("1x1") &&
+                !url.contains("pixel")
+            ) {
+                return url
+            }
+        }
+        return null
     }
 
     private fun extractMetaImage(html: String, baseUrl: String): String? {

@@ -193,36 +193,40 @@ class VideoAndCartoonService(private val newsService: NewsService) {
             )
         )
 
-        // Also pull live political cartoon stories from public RSS feeds
+        // Also pull live political cartoon stories from diverse public RSS & cartoon websites
         val liveCartoonStories = try {
             val articles = supervisorScope {
                 PunePulseConfig.CARTOON_RSS_FEEDS.map { feedUrl ->
                     async {
                         fetchCartoonRssItems(feedUrl)
                     }
-                }.awaitAll().flatten()
+                }.awaitAll().flatten().distinctBy { it.title.lowercase() }
             }
-            articles.take(12).mapIndexed { idx, item ->
-                val resolvedImg = item.imageUrl ?: newsService.resolveOgImage(item.url)
-                val fallbackDrawable = when (idx % 4) {
-                    0 -> R.drawable.img_cartoon_puneri_katta_1796539661571
-                    1 -> R.drawable.img_cartoon_assembly_1796537179012
-                    2 -> R.drawable.img_cartoon_metro_1796537177960
-                    else -> R.drawable.img_cartoon_monsoon_1796537177548
-                }
-                CartoonItem(
-                    id = "rss_cartoon_${item.id}",
-                    titleEn = item.title,
-                    titleMr = item.title,
-                    captionEn = item.description.ifBlank { "Political cartoon & satire coverage from ${item.sourceName}." },
-                    captionMr = item.description.ifBlank { "${item.sourceName} कडील राजकीय व्यंगचित्र बातमी." },
-                    sourceHandle = item.sourceName,
-                    sourceUrl = item.url,
-                    imageUrl = resolvedImg,
-                    localDrawableId = if (resolvedImg == null) fallbackDrawable else null,
-                    tag = "Live Satire",
-                    publishedAtMillis = item.publishedAtMillis
-                )
+            supervisorScope {
+                articles.take(24).mapIndexed { idx, item ->
+                    async {
+                        val resolvedImg = item.imageUrl ?: newsService.resolveOgImage(item.url)
+                        val fallbackDrawable = when (idx % 4) {
+                            0 -> R.drawable.img_cartoon_puneri_katta_1796539661571
+                            1 -> R.drawable.img_cartoon_assembly_1796537179012
+                            2 -> R.drawable.img_cartoon_metro_1796537177960
+                            else -> R.drawable.img_cartoon_monsoon_1796537177548
+                        }
+                        CartoonItem(
+                            id = "rss_cartoon_${item.id}",
+                            titleEn = item.title,
+                            titleMr = item.title,
+                            captionEn = item.description.ifBlank { "Political cartoon & satire coverage from ${item.sourceName}." },
+                            captionMr = item.description.ifBlank { "${item.sourceName} कडील राजकीय व्यंगचित्र बातमी." },
+                            sourceHandle = item.sourceName,
+                            sourceUrl = item.url,
+                            imageUrl = resolvedImg,
+                            localDrawableId = if (resolvedImg == null) fallbackDrawable else null,
+                            tag = "Live Satire",
+                            publishedAtMillis = item.publishedAtMillis
+                        )
+                    }
+                }.awaitAll()
             }
         } catch (_: Exception) {
             emptyList()
@@ -246,28 +250,61 @@ class VideoAndCartoonService(private val newsService: NewsService) {
                 var inside = false
                 var title = ""
                 var link = ""
+                var desc = ""
                 var source = "Cartoon Desk"
+                var imgUrl: String? = null
                 while (event != XmlPullParser.END_DOCUMENT) {
                     val tag = parser.name?.lowercase().orEmpty()
                     if (event == XmlPullParser.START_TAG) {
                         when (tag) {
-                            "item" -> {
-                                inside = true; title = ""; link = ""; source = "Cartoon Desk"
+                            "item", "entry" -> {
+                                inside = true; title = ""; link = ""; desc = ""; source = "Cartoon Desk"; imgUrl = null
                             }
                             "title" -> if (inside) title = parser.nextTextSafe()
-                            "link" -> if (inside) link = parser.nextTextSafe()
-                            "source" -> if (inside) source = parser.nextTextSafe()
+                            "link" -> if (inside) {
+                                val href = parser.getAttributeValue(null, "href")
+                                link = if (!href.isNullOrBlank()) href else parser.nextTextSafe()
+                            }
+                            "description", "content:encoded", "content", "summary" -> if (inside) {
+                                val raw = parser.nextTextSafe()
+                                if (imgUrl == null) {
+                                    val m = Regex("""<img[^>]+(?:data-src|src)=["']([^"']+)["']""", RegexOption.IGNORE_CASE).find(raw)
+                                    val found = m?.groupValues?.getOrNull(1)
+                                    if (!found.isNullOrBlank() && found.startsWith("http") && !found.contains("s2/favicons")) {
+                                        imgUrl = found
+                                    }
+                                }
+                                if (desc.isBlank()) {
+                                    desc = android.text.Html.fromHtml(raw, android.text.Html.FROM_HTML_MODE_COMPACT)
+                                        .toString().replace(Regex("\\s+"), " ").trim().take(220)
+                                }
+                            }
+                            "media:content", "media:thumbnail", "enclosure" -> if (inside && imgUrl == null) {
+                                val candidate = parser.getAttributeValue(null, "url")
+                                if (!candidate.isNullOrBlank() && candidate.startsWith("http")) {
+                                    imgUrl = candidate
+                                }
+                            }
+                            "source" -> if (inside) {
+                                val s = parser.nextTextSafe()
+                                if (s.isNotBlank()) source = s
+                            }
                         }
-                    } else if (event == XmlPullParser.END_TAG && tag == "item" && inside) {
+                    } else if (event == XmlPullParser.END_TAG && (tag == "item" || tag == "entry") && inside) {
                         inside = false
                         if (title.isNotBlank() && link.isNotBlank()) {
+                            val cleanTitle = android.text.Html.fromHtml(title, android.text.Html.FROM_HTML_MODE_COMPACT)
+                                .toString().substringBeforeLast(" - ").trim()
+                            val cleanSource = if (source == "Cartoon Desk" && title.contains(" - ")) {
+                                title.substringAfterLast(" - ").trim().ifBlank { source }
+                            } else source
                             items += com.example.model.NewsArticle(
                                 id = link.hashCode().toString(),
-                                title = title.substringBeforeLast(" - ").trim(),
-                                description = "",
-                                url = link,
-                                imageUrl = null,
-                                sourceName = source,
+                                title = cleanTitle,
+                                description = desc,
+                                url = link.trim(),
+                                imageUrl = imgUrl,
+                                sourceName = cleanSource,
                                 publishedAtMillis = System.currentTimeMillis(),
                                 areaTagEn = "Pune",
                                 areaTagMr = "पुणे",
@@ -278,7 +315,7 @@ class VideoAndCartoonService(private val newsService: NewsService) {
                     }
                     event = parser.next()
                 }
-                items
+                items.take(6)
             }
         } catch (_: Exception) {
             emptyList()

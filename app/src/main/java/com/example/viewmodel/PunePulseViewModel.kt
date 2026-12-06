@@ -153,7 +153,7 @@ class PunePulseViewModel(application: Application) : AndroidViewModel(applicatio
                     articleDao.upsertAll(entities)
                     _lastUpdatedMillis.value = System.currentTimeMillis()
                     if (!prefs.dataSaver) {
-                        enrichMissingImages(fresh.filter { it.imageUrl == null }.take(18))
+                        enrichMissingImages(fresh.filter { it.imageUrl == null }.take(32))
                     }
                 }
             }

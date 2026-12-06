@@ -1,8 +1,21 @@
 package com.example.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -114,12 +127,24 @@ fun ShimmerBlock(
     cornerRadius: Dp = 28.dp
 ) {
     val palette = LocalMoodPalette.current
+    val transition = rememberInfiniteTransition(label = "shimmer_sweep")
+    val shift by transition.animateFloat(
+        initialValue = -300f,
+        targetValue = 900f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1250, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shimmer_offset"
+    )
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(cornerRadius))
             .background(
                 Brush.linearGradient(
-                    colors = listOf(palette.shimmerBase, palette.shimmerHighlight, palette.shimmerBase)
+                    colors = listOf(palette.shimmerBase, palette.shimmerHighlight, palette.shimmerBase),
+                    start = Offset(shift, 0f),
+                    end = Offset(shift + 380f, 380f)
                 )
             )
     )
@@ -331,14 +356,28 @@ fun FloatingPillBottomNav(
                         MainTab.WEATHER -> strings.navWeather
                         MainTab.PROFILE -> strings.navProfile
                     }
-                    val pillColor = if (selected) palette.accent else Color.Transparent
-                    val contentColor = if (selected) palette.onAccent else palette.textSecondary
+                    val pillColor by animateColorAsState(
+                        targetValue = if (selected) palette.accent else Color.Transparent,
+                        animationSpec = tween(220),
+                        label = "nav_pill_bg"
+                    )
+                    val contentColor by animateColorAsState(
+                        targetValue = if (selected) palette.onAccent else palette.textSecondary,
+                        animationSpec = tween(220),
+                        label = "nav_pill_fg"
+                    )
 
                     Row(
                         modifier = Modifier
                             .testTag("nav_tab_${tab.route}")
                             .clip(CircleShape)
                             .background(pillColor)
+                            .animateContentSize(
+                                animationSpec = spring(
+                                    dampingRatio = 0.72f,
+                                    stiffness = 460f
+                                )
+                            )
                             .bouncyClickable {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onSelectTab(tab)
@@ -356,7 +395,11 @@ fun FloatingPillBottomNav(
                             tint = contentColor,
                             modifier = Modifier.size(22.dp)
                         )
-                        if (selected) {
+                        AnimatedVisibility(
+                            visible = selected,
+                            enter = fadeIn(tween(180)) + expandHorizontally(tween(200)),
+                            exit = fadeOut(tween(120)) + shrinkHorizontally(tween(160))
+                        ) {
                             Text(
                                 text = label,
                                 style = MaterialTheme.typography.labelLarge.copy(
