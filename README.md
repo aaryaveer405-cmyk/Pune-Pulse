@@ -57,7 +57,7 @@
 
 ## 🛠️ Build Locally (Android Studio / Gradle)
 
-Requirements: **JDK 17** and **Android SDK (compileSdk 36, minSdk 24)**.
+Requirements: **JDK 21** and **Android SDK (compileSdk 36, minSdk 24)**.
 
 ```bash
 # Clone the repo
