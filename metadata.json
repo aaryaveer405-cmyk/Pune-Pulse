@@ -1,0 +1,10 @@
+{
+  "name": "Pune Pulse",
+  "description": "Fast, bilingual Gen Z local news, weather, AQI, civic alerts, videos, and cartoons for Pune district in English and Marathi.",
+  "requestFramePermissions": [
+    "INTERNET",
+    "ACCESS_COARSE_LOCATION",
+    "POST_NOTIFICATIONS"
+  ],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
