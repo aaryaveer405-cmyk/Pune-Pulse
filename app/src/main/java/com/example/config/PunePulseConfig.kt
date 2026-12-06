@@ -90,8 +90,8 @@ object PunePulseConfig {
     val CARTOON_INSTAGRAM_PAGES: List<CartoonInstagramSource> = listOf(
         CartoonInstagramSource(
             handle = "@shivsena",
-            displayNameEn = "Shiv Sena Political Cartoons & Updates",
-            displayNameMr = "शिवसेना राजकीय कार्टून्स आणि अपडेट्स",
+            displayNameEn = "Shiv Sena Political Cartoons",
+            displayNameMr = "शिवसेना राजकीय कार्टून्स",
             url = "https://www.instagram.com/shivsena/",
             topic = "Politics"
         ),
@@ -100,6 +100,20 @@ object PunePulseConfig {
             displayNameEn = "Shiv Sena (UBT) Satire & Cartoons",
             displayNameMr = "शिवसेना (उबाठा) व्यंगचित्रे",
             url = "https://www.instagram.com/shivsenaubtofficial/",
+            topic = "Politics"
+        ),
+        CartoonInstagramSource(
+            handle = "@marmikweekly",
+            displayNameEn = "Marmik Weekly Political Satire",
+            displayNameMr = "मार्मिक साप्ताहिक व्यंगचित्र",
+            url = "https://www.instagram.com/explore/tags/marmik/",
+            topic = "Editorial"
+        ),
+        CartoonInstagramSource(
+            handle = "@mns_adhikrut",
+            displayNameEn = "MNS & Raj Thackeray Caricatures",
+            displayNameMr = "मनसे व राज ठाकरे व्यंगचित्रे",
+            url = "https://www.instagram.com/mns_adhikrut/",
             topic = "Politics"
         ),
         CartoonInstagramSource(
@@ -115,13 +129,23 @@ object PunePulseConfig {
             displayNameMr = "पुणे ट्रॅफिक आणि नागरी मीम्स",
             url = "https://www.instagram.com/explore/tags/punememes/",
             topic = "Pune Humor"
+        ),
+        CartoonInstagramSource(
+            handle = "@punerikatta_official",
+            displayNameEn = "Puneri Katta Political Banter",
+            displayNameMr = "पुणेरी कट्टा राजकीय गप्पा",
+            url = "https://www.instagram.com/explore/tags/punerikatta/",
+            topic = "Pune Banter"
         )
     )
 
-    // Cartoon RSS / Satire feeds (publicly accessible feeds)
+    // Cartoon RSS / Satire feeds (publicly accessible feeds updated live)
     val CARTOON_RSS_FEEDS: List<String> = listOf(
+        "https://news.google.com/rss/search?q=%E0%A4%B5%E0%A5%8D%E0%A4%AF%E0%A4%82%E0%A4%97%E0%A4%9A%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%B0+%E0%A4%B6%E0%A4%BF%E0%A4%B5%E0%A4%B8%E0%A5%87%E0%A4%A8%E0%A4%BE+OR+%E0%A4%B8%E0%A4%BE%E0%A4%AE%E0%A4%A8%E0%A4%BE&hl=mr-IN&gl=IN&ceid=IN:mr",
         "https://news.google.com/rss/search?q=Maharashtra+political+cartoon+OR+Shiv+Sena+cartoon&hl=en-IN&gl=IN&ceid=IN:en",
-        "https://news.google.com/rss/search?q=%E0%A4%B5%E0%A5%8D%E0%A4%AF%E0%A4%82%E0%A4%97%E0%A4%9A%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%B0+%E0%A4%AE%E0%A4%B9%E0%A4%BE%E0%A4%B0%E0%A4%BE%E0%A4%B7%E0%A5%8D%E0%A4%9F%E0%A5%8D%E0%A4%B0&hl=mr-IN&gl=IN&ceid=IN:mr"
+        "https://news.google.com/rss/search?q=%E0%A4%B5%E0%A5%8D%E0%A4%AF%E0%A4%82%E0%A4%97%E0%A4%9A%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%B0+%E0%A4%AE%E0%A4%B9%E0%A4%BE%E0%A4%B0%E0%A4%BE%E0%A4%B7%E0%A5%8D%E0%A4%9F%E0%A5%8D%E0%A4%B0+OR+%E0%A4%B0%E0%A4%BE%E0%A4%9C%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A4%A3&hl=mr-IN&gl=IN&ceid=IN:mr",
+        "https://news.google.com/rss/search?q=Pune+civic+satire+OR+cartoon&hl=en-IN&gl=IN&ceid=IN:en",
+        "https://news.google.com/rss/search?q=%E0%A4%B2%E0%A5%8B%E0%A4%95%E0%A4%B8%E0%A4%A4%E0%A5%8D%E0%A4%A4%E0%A4%BE+%E0%A4%89%E0%A4%B2%E0%A4%9F+%E0%A4%B8%E0%A5%81%E0%A4%B2%E0%A4%9F+%E0%A4%B5%E0%A5%8D%E0%A4%AF%E0%A4%82%E0%A4%97%E0%A4%9A%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%B0&hl=mr-IN&gl=IN&ceid=IN:mr"
     )
 
     // All 39 Pune district areas (English + Marathi + coordinates)

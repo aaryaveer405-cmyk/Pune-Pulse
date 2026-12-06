@@ -63,7 +63,6 @@ class NewsService {
         val fetchedLists = supervisorScope {
             val tasks = mutableListOf<kotlinx.coroutines.Deferred<List<NewsArticle>>>()
 
-            // 1. Google News RSS (English & Marathi)
             areasToQuery.take(6).forEach { area ->
                 tasks += async {
                     fetchRssFeed(
@@ -83,7 +82,6 @@ class NewsService {
                 }
             }
 
-            // 2. Bing News RSS
             areasToQuery.take(4).forEach { area ->
                 tasks += async {
                     fetchRssFeed(
@@ -95,7 +93,6 @@ class NewsService {
                 }
             }
 
-            // 3. Official Pune Publisher RSS feeds
             PunePulseConfig.PUBLISHER_RSS_FEEDS.forEach { feed ->
                 tasks += async {
                     fetchRssFeed(
@@ -107,7 +104,6 @@ class NewsService {
                 }
             }
 
-            // 4. Optional Currents API
             if (PunePulseConfig.CURRENTS_API_KEY.isNotBlank()) {
                 tasks += async {
                     fetchCurrentsApi(extraAreaQuery?.nameEn ?: "Pune")
@@ -154,7 +150,8 @@ class NewsService {
                 }
             ).awaitAll()
         }
-        deduplicateArticles(lists.flatten()).sortedByDescending { it.publishedAtMillis }
+        val deduplicated = deduplicateArticles(lists.flatten())
+        deduplicated.sortedByDescending { it.publishedAtMillis }
     }
 
     suspend fun resolveOgImage(articleUrl: String): String? = withContext(Dispatchers.IO) {
@@ -165,7 +162,6 @@ class NewsService {
                 if (!response.isSuccessful) return@withContext null
                 val finalUrl = response.request.url.toString()
                 val source = response.body?.source() ?: return@withContext null
-                // Read up to 64 KB of HTML head to extract og:image quickly
                 val buffer = okio.Buffer()
                 var totalRead = 0L
                 while (totalRead < 65536L) {
@@ -191,7 +187,6 @@ class NewsService {
                     val title = Regex("""<title[^>]*>(.*?)</title>""", RegexOption.IGNORE_CASE)
                         .find(html)?.groupValues?.getOrNull(1)?.let(::cleanHtmlText).orEmpty()
 
-                    // Extract clean readable paragraphs from <article> or <p> tags
                     val articleBlock = Regex("""<article[^>]*>(.*?)</article>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
                         .find(html)?.groupValues?.getOrNull(1) ?: html
 
@@ -253,6 +248,7 @@ class NewsService {
                     val img = obj.optString("image").takeIf { it.startsWith("http") }
                     val published = parseDateMillis(obj.optString("published"))
                     val detectedArea = detectArea(title, desc) ?: PunePulseConfig.PUNE_AREAS.first()
+                    val cat = detectCategory(title, desc, detectedArea)
                     list += NewsArticle(
                         id = stableId(link, title),
                         title = title,
@@ -263,7 +259,7 @@ class NewsService {
                         publishedAtMillis = published,
                         areaTagEn = detectedArea.nameEn,
                         areaTagMr = detectedArea.nameMr,
-                        category = detectCategory(title, desc, detectedArea),
+                        category = cat,
                         language = "en"
                     )
                 }
@@ -360,6 +356,7 @@ class NewsService {
                             if (cleanedTitle.isNotBlank() && link.isNotBlank()) {
                                 val detectedArea = detectArea(cleanedTitle, cleanedDesc) ?: defaultArea
                                 val detectedLang = if (containsDevanagari(cleanedTitle)) "mr" else language
+                                val cat = detectCategory(cleanedTitle, cleanedDesc, detectedArea)
                                 articles += NewsArticle(
                                     id = stableId(link, cleanedTitle),
                                     title = cleanedTitle,
@@ -370,7 +367,7 @@ class NewsService {
                                     publishedAtMillis = parseDateMillis(pubDate),
                                     areaTagEn = detectedArea.nameEn,
                                     areaTagMr = detectedArea.nameMr,
-                                    category = detectCategory(cleanedTitle, cleanedDesc, detectedArea),
+                                    category = cat,
                                     language = detectedLang
                                 )
                             }
@@ -380,7 +377,6 @@ class NewsService {
                 eventType = parser.next()
             }
         } catch (_: Exception) {
-            // Skip malformed feed cleanly
         }
         return articles
     }
@@ -498,7 +494,6 @@ class NewsService {
             var isDup = false
             for (i in keptTokenSets.indices) {
                 if (titleSimilarity(tokens, keptTokenSets[i]) > 0.80) {
-                    // Prefer item that already has an image
                     if (kept[i].imageUrl == null && item.imageUrl != null) {
                         kept[i] = item
                     }

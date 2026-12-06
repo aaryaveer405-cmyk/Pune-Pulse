@@ -188,6 +188,17 @@ class PunePulseViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun refreshCartoons() {
+        viewModelScope.launch {
+            _isRefreshing.value = true
+            val cartoonList = videoAndCartoonService.fetchCartoons()
+            if (cartoonList.isNotEmpty()) {
+                _cartoons.value = cartoonList
+            }
+            _isRefreshing.value = false
+        }
+    }
+
     private fun enrichMissingImages(missing: List<NewsArticle>) {
         if (missing.isEmpty()) return
         viewModelScope.launch {

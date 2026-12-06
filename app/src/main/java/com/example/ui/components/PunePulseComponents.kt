@@ -135,6 +135,7 @@ fun CleanNewsCard(
 ) {
     val palette = LocalMoodPalette.current
     val areaLabel = if (isMarathi) article.areaTagMr else article.areaTagEn
+    val hasRealImage = !article.imageUrl.isNullOrBlank() && !dataSaver
 
     Surface(
         modifier = modifier
@@ -143,19 +144,22 @@ fun CleanNewsCard(
             .bouncyClickable(onClick = onClick),
         shape = RoundedCornerShape(28.dp),
         color = palette.surfaceCard,
-        tonalElevation = 2.dp,
-        shadowElevation = 4.dp
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            if (!dataSaver) {
-                ArticleImageOrPlaceholder(
-                    imageUrl = article.imageUrl,
-                    category = article.category,
+            if (hasRealImage) {
+                SubcomposeAsyncImage(
+                    model = article.imageUrl,
                     contentDescription = article.title,
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(188.dp)
-                        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
+                    loading = {
+                        ShimmerBlock(modifier = Modifier.fillMaxSize(), cornerRadius = 0.dp)
+                    }
                 )
             }
 
@@ -218,7 +222,6 @@ fun ArticleImageOrPlaceholder(
     contentDescription: String,
     modifier: Modifier = Modifier
 ) {
-    val palette = LocalMoodPalette.current
     if (!imageUrl.isNullOrBlank()) {
         SubcomposeAsyncImage(
             model = imageUrl,
@@ -227,13 +230,8 @@ fun ArticleImageOrPlaceholder(
             modifier = modifier,
             loading = {
                 ShimmerBlock(modifier = Modifier.fillMaxSize(), cornerRadius = 0.dp)
-            },
-            error = {
-                CategoryIconPlaceholder(category = category, modifier = Modifier.fillMaxSize())
             }
         )
-    } else {
-        CategoryIconPlaceholder(category = category, modifier = modifier)
     }
 }
 

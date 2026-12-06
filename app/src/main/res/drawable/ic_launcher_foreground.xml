@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/pune_pulse_icon_1796537176199"
+        android:drawable="@drawable/pune_pulse_crest_ultra_1796540255093"
         android:gravity="center" />
 </layer-list>

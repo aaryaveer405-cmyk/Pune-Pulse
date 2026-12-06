@@ -636,35 +636,57 @@ private fun TopFiveHeroCard(
     onClick: () -> Unit
 ) {
     val palette = LocalMoodPalette.current
+    val hasRealImage = !article.imageUrl.isNullOrBlank() && !dataSaver
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .height(235.dp)
             .bouncyClickable(onClick = onClick),
         shape = RoundedCornerShape(28.dp),
-        color = palette.surfaceCard
+        color = palette.surfaceCard,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            if (!dataSaver) {
-                ArticleImageOrPlaceholder(
-                    imageUrl = article.imageUrl,
-                    category = article.category,
+            if (hasRealImage) {
+                SubcomposeAsyncImage(
+                    model = article.imageUrl,
                     contentDescription = article.title,
-                    modifier = Modifier.fillMaxSize()
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                    loading = {
+                        ShimmerBlock(modifier = Modifier.fillMaxSize(), cornerRadius = 0.dp)
+                    }
                 )
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Black.copy(alpha = 0.15f),
-                                Color.Black.copy(alpha = 0.88f)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Black.copy(alpha = 0.15f),
+                                    Color.Black.copy(alpha = 0.88f)
+                                )
                             )
                         )
-                    )
-            )
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.radialGradient(
+                                colors = listOf(
+                                    palette.accent.copy(alpha = 0.12f),
+                                    palette.surfaceElevated,
+                                    palette.surfaceCard
+                                )
+                            )
+                        )
+                )
+            }
+
             // Top Rank & Area pill
             Row(
                 modifier = Modifier

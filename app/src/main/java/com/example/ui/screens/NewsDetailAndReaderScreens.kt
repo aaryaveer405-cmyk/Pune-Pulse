@@ -57,11 +57,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import coil.compose.SubcomposeAsyncImage
+import com.example.ui.components.ShimmerBlock
 import com.example.l10n.AppLanguage
 import com.example.l10n.Localization
 import com.example.model.NewsArticle
@@ -183,18 +186,21 @@ fun NewsDetailScreen(
                 }
             }
 
-            // Big hero image
-            if (!dataSaver) {
+            // Big hero image (only if authentic article image is available)
+            if (!dataSaver && !article.imageUrl.isNullOrBlank()) {
                 item {
-                    ArticleImageOrPlaceholder(
-                        imageUrl = article.imageUrl,
-                        category = article.category,
+                    SubcomposeAsyncImage(
+                        model = article.imageUrl,
                         contentDescription = article.title,
+                        contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(250.dp)
                             .padding(horizontal = 16.dp)
-                            .clip(RoundedCornerShape(28.dp))
+                            .clip(RoundedCornerShape(28.dp)),
+                        loading = {
+                            ShimmerBlock(modifier = Modifier.fillMaxSize(), cornerRadius = 28.dp)
+                        }
                     )
                 }
             }

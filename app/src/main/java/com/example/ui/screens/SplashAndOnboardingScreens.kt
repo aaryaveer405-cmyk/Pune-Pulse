@@ -3,16 +3,27 @@ package com.example.ui.screens
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.example.R
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,75 +87,147 @@ fun SplashScreen(
     onFinished: () -> Unit
 ) {
     val strings = Localization.stringsFor(appLanguage)
-    var showTitle by remember { mutableStateOf(false) }
+    var animationStarted by remember { mutableStateOf(false) }
     var showGreeting by remember { mutableStateOf(false) }
+    var isExiting by remember { mutableStateOf(false) }
 
-    val glowAlpha by animateFloatAsState(
-        targetValue = if (showTitle) 0.55f else 0f,
-        animationSpec = tween(900, easing = FastOutSlowInEasing),
-        label = "saffron_glow"
+    val infiniteTransition = rememberInfiniteTransition(label = "pulse_halo")
+    val haloPulse by infiniteTransition.animateFloat(
+        initialValue = 0.88f,
+        targetValue = 1.15f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "halo_scale"
     )
-    val titleAlpha by animateFloatAsState(
-        targetValue = if (showTitle) 1f else 0f,
-        animationSpec = tween(650),
-        label = "title_alpha"
+    val haloAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.40f,
+        targetValue = 0.75f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "halo_alpha"
+    )
+
+    // Smooth logo entrance scale
+    val logoScale by animateFloatAsState(
+        targetValue = if (animationStarted) 1f else 0.78f,
+        animationSpec = tween(700, easing = FastOutSlowInEasing),
+        label = "logo_scale"
+    )
+    val logoAlpha by animateFloatAsState(
+        targetValue = if (animationStarted) 1f else 0f,
+        animationSpec = tween(500),
+        label = "logo_alpha"
+    )
+    val contentAlpha by animateFloatAsState(
+        targetValue = if (isExiting) 0f else 1f,
+        animationSpec = tween(350, easing = FastOutSlowInEasing),
+        label = "splash_exit"
     )
 
     LaunchedEffect(Unit) {
-        delay(120)
-        showTitle = true
-        delay(450)
+        delay(60)
+        animationStarted = true
+        delay(400)
         showGreeting = true
-        delay(1050)
+        delay(1400)
+        isExiting = true
+        delay(320)
         onFinished()
     }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(Color.Black)
+            .graphicsLayer { alpha = contentAlpha },
         contentAlignment = Alignment.Center
     ) {
-        // Saffron glow radial backdrop
+        // Glowing saffron aura
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        Color(0xFFFF7A00).copy(alpha = glowAlpha),
-                        Color(0xFFFF7A00).copy(alpha = glowAlpha * 0.25f),
+                        Color(0xFFFF7A00).copy(alpha = 0.45f * haloAlpha),
+                        Color(0xFFFF5500).copy(alpha = 0.18f * haloAlpha),
                         Color.Transparent
                     ),
                     center = center,
-                    radius = size.minDimension * 0.55f
+                    radius = (size.minDimension * 0.45f) * haloPulse
                 )
             )
         }
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier.padding(horizontal = 32.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.padding(horizontal = 28.dp)
         ) {
+            // Ultra neon Pune Pulse crest
+            Box(
+                modifier = Modifier
+                    .size(140.dp)
+                    .graphicsLayer {
+                        scaleX = logoScale
+                        scaleY = logoScale
+                        alpha = logoAlpha
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                // Outer subtle neon ring
+                Box(
+                    modifier = Modifier
+                        .size(140.dp)
+                        .clip(RoundedCornerShape(32.dp))
+                        .background(
+                            Brush.sweepGradient(
+                                listOf(
+                                    Color(0xFFFF7A00).copy(alpha = 0.4f),
+                                    Color(0xFFFFB300).copy(alpha = 0.4f),
+                                    Color(0xFFFF3D00).copy(alpha = 0.4f),
+                                    Color(0xFFFF7A00).copy(alpha = 0.4f)
+                                )
+                            )
+                        )
+                )
+                Image(
+                    painter = painterResource(id = R.drawable.pune_pulse_crest_ultra_1796540255093),
+                    contentDescription = "Pune Pulse Emblem",
+                    modifier = Modifier
+                        .size(134.dp)
+                        .clip(RoundedCornerShape(28.dp)),
+                    contentScale = ContentScale.Crop
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // Main Jai Maharashtra headline
             Text(
                 text = strings.splashTitle,
                 style = MaterialTheme.typography.displayLarge.copy(
                     color = Color.White,
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 34.sp
+                    fontSize = 32.sp
                 ),
                 textAlign = TextAlign.Center,
-                modifier = Modifier.alpha(titleAlpha)
+                modifier = Modifier.alpha(logoAlpha)
             )
 
             AnimatedVisibility(
                 visible = showGreeting && splashGreetingEnabled,
-                enter = fadeIn(tween(500))
+                enter = fadeIn(tween(450)) + slideInVertically(tween(450)) { it / 4 },
+                exit = fadeOut(tween(200))
             ) {
                 Text(
                     text = "${strings.splashGreetingPrefix} ${userName.ifBlank { "Punekar" }}!",
                     style = MaterialTheme.typography.headlineMedium.copy(
                         color = Color(0xFFFF9E44),
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp
                     ),
                     textAlign = TextAlign.Center
                 )
@@ -152,10 +235,22 @@ fun SplashScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            MonoLabel(
-                text = strings.splashLoading,
-                color = Color(0xFF9E9E9E)
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.alpha(logoAlpha)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFFFF7A00).copy(alpha = haloAlpha))
+                )
+                MonoLabel(
+                    text = strings.splashLoading,
+                    color = Color(0xFF9E9E9E)
+                )
+            }
         }
     }
 }

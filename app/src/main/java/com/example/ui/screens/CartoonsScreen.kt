@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -63,10 +64,13 @@ import com.example.ui.components.bouncyClickable
 import com.example.ui.components.formatTimeAgo
 import com.example.ui.theme.LocalMoodPalette
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun CartoonsScreen(
     cartoons: List<CartoonItem>,
     appLanguage: AppLanguage,
+    isRefreshing: Boolean = false,
+    onRefresh: () -> Unit = {},
     onBack: () -> Unit
 ) {
     val palette = LocalMoodPalette.current
@@ -84,50 +88,82 @@ fun CartoonsScreen(
             .windowInsetsPadding(WindowInsets.safeDrawing),
         contentAlignment = Alignment.TopCenter
     ) {
-        LazyColumn(
-            modifier = Modifier
-                .widthIn(max = 720.dp)
-                .fillMaxSize()
-                .testTag("cartoons_list"),
-            contentPadding = PaddingValues(bottom = 36.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+        androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = onRefresh,
+            modifier = Modifier.fillMaxSize()
         ) {
-            // Header
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Surface(
+            LazyColumn(
+                modifier = Modifier
+                    .widthIn(max = 720.dp)
+                    .fillMaxSize()
+                    .testTag("cartoons_list"),
+                contentPadding = PaddingValues(bottom = 36.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // Header
+                item {
+                    Row(
                         modifier = Modifier
-                            .size(48.dp)
-                            .bouncyClickable(onClick = onBack),
-                        shape = CircleShape,
-                        color = palette.surfaceCard
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = "Back",
-                                tint = palette.textPrimary
-                            )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Surface(
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .bouncyClickable(onClick = onBack),
+                                shape = CircleShape,
+                                color = palette.surfaceCard
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                        contentDescription = "Back",
+                                        tint = palette.textPrimary
+                                    )
+                                }
+                            }
+                            Column {
+                                Text(
+                                    text = strings.cartoonsTitle,
+                                    style = MaterialTheme.typography.headlineMedium.copy(
+                                        color = palette.textPrimary,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                )
+                                MonoLabel(
+                                    text = if (isMarathi) "दर १५ मिनिटांनी अपडेट • ताज्या व्यंगचित्रे ⚡" else "Auto-updating every 15m • Satire & Memes ⚡",
+                                    color = palette.accentSecondary
+                                )
+                            }
+                        }
+
+                        Surface(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .testTag("refresh_cartoons_btn")
+                                .bouncyClickable(onClick = onRefresh),
+                            shape = CircleShape,
+                            color = palette.surfaceElevated
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Refresh,
+                                    contentDescription = "Refresh cartoons",
+                                    tint = palette.accentSecondary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
                         }
                     }
-                    Column {
-                        Text(
-                            text = strings.cartoonsTitle,
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                color = palette.textPrimary,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                        )
-                        MonoLabel(text = strings.cartoonsSubtitle)
-                    }
                 }
-            }
 
             // Instagram Political & Meme Page Links (Shiv Sena & Maharashtra Cartoonists)
             item {
@@ -348,6 +384,7 @@ fun CartoonsScreen(
             }
         }
     }
+}
 }
 
 fun openUrlInInstagramOrBrowser(context: android.content.Context, url: String) {

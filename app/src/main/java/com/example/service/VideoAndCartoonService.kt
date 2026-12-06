@@ -120,6 +120,18 @@ class VideoAndCartoonService(private val newsService: NewsService) {
         // Featured original Maharashtra & Pune political/civic cartoons
         val curated = listOf(
             CartoonItem(
+                id = "cartoon_amrutulya_0",
+                titleEn = "Ajay's Amrutulya & The Metro Debate ☕",
+                titleMr = "अमृततुल्य चहा आणि पुणे मेट्रोची चर्चा ☕",
+                captionEn = "Pune senior citizens and college students debating election promises over cutting chai: 'They're building the track, but where's the destination?!'",
+                captionMr = "पुणेरी कट्ट्यावर कटिंग चहा पिताना चर्चा: 'मेट्रोचे पिलर तर उभे राहिले, पण स्टेशन कधी होणार?!'",
+                sourceHandle = "@shivsena • @punerikatta_official",
+                sourceUrl = "https://www.instagram.com/explore/tags/punerikatta/",
+                localDrawableId = R.drawable.img_cartoon_puneri_katta_1796539661571,
+                tag = "Puneri Satire",
+                publishedAtMillis = now - 5 * 60 * 1000L
+            ),
+            CartoonItem(
                 id = "cartoon_assembly_1",
                 titleEn = "Maharashtra Assembly Mic Wars 🎙️",
                 titleMr = "विधानसभेतील माइक युद्ध आणि व्यंगचित्र 🎙️",
@@ -129,7 +141,7 @@ class VideoAndCartoonService(private val newsService: NewsService) {
                 sourceUrl = "https://www.instagram.com/shivsena/",
                 localDrawableId = R.drawable.img_cartoon_assembly_1796537179012,
                 tag = "Political Satire",
-                publishedAtMillis = now - 30 * 60 * 1000L
+                publishedAtMillis = now - 25 * 60 * 1000L
             ),
             CartoonItem(
                 id = "cartoon_metro_2",
@@ -141,7 +153,7 @@ class VideoAndCartoonService(private val newsService: NewsService) {
                 sourceUrl = "https://www.instagram.com/explore/tags/punememes/",
                 localDrawableId = R.drawable.img_cartoon_metro_1796537177960,
                 tag = "Pune Civic",
-                publishedAtMillis = now - 2 * 3600 * 1000L
+                publishedAtMillis = now - 55 * 60 * 1000L
             ),
             CartoonItem(
                 id = "cartoon_monsoon_3",
@@ -153,7 +165,31 @@ class VideoAndCartoonService(private val newsService: NewsService) {
                 sourceUrl = "https://www.instagram.com/explore/tags/marathicartoons/",
                 localDrawableId = R.drawable.img_cartoon_monsoon_1796537177548,
                 tag = "Pune Culture",
-                publishedAtMillis = now - 4 * 3600 * 1000L
+                publishedAtMillis = now - 90 * 60 * 1000L
+            ),
+            CartoonItem(
+                id = "cartoon_marmik_4",
+                titleEn = "Marmik Weekly Political Caricature 🚩",
+                titleMr = "मार्मिक साप्ताहिक राजकीय फटकारे 🚩",
+                captionEn = "Sharp satirical commentary on Maharashtra political coalitions and seat-sharing equations.",
+                captionMr = "महाराष्ट्र राजकारणातील युती आणि जागावाटपावर मार्मिक व्यंगचित्राचा टोकदार वार!",
+                sourceHandle = "@marmikweekly • @shivsenaubtofficial",
+                sourceUrl = "https://www.instagram.com/shivsenaubtofficial/",
+                localDrawableId = R.drawable.img_cartoon_assembly_1796537179012,
+                tag = "Marmik Satire",
+                publishedAtMillis = now - 110 * 60 * 1000L
+            ),
+            CartoonItem(
+                id = "cartoon_mns_5",
+                titleEn = "Raj Thackeray Civic Satire & Pune Potholes 🚧",
+                titleMr = "राज ठाकरे व्यंगचित्र शैली व पुणेरी खड्डे 🚧",
+                captionEn = "Expressive caricature art on PMC pre-monsoon road repairs and flyover timelines.",
+                captionMr = "पुणे महापालिकेच्या रस्ते दुरुस्ती आणि उड्डाणपुलांच्या डेडलाइन्सवर तिरकस भाष्य!",
+                sourceHandle = "@mns_adhikrut",
+                sourceUrl = "https://www.instagram.com/mns_adhikrut/",
+                localDrawableId = R.drawable.img_cartoon_metro_1796537177960,
+                tag = "Civic Satire",
+                publishedAtMillis = now - 130 * 60 * 1000L
             )
         )
 
@@ -166,8 +202,14 @@ class VideoAndCartoonService(private val newsService: NewsService) {
                     }
                 }.awaitAll().flatten()
             }
-            articles.take(6).mapIndexed { idx, item ->
+            articles.take(12).mapIndexed { idx, item ->
                 val resolvedImg = item.imageUrl ?: newsService.resolveOgImage(item.url)
+                val fallbackDrawable = when (idx % 4) {
+                    0 -> R.drawable.img_cartoon_puneri_katta_1796539661571
+                    1 -> R.drawable.img_cartoon_assembly_1796537179012
+                    2 -> R.drawable.img_cartoon_metro_1796537177960
+                    else -> R.drawable.img_cartoon_monsoon_1796537177548
+                }
                 CartoonItem(
                     id = "rss_cartoon_${item.id}",
                     titleEn = item.title,
@@ -177,13 +219,7 @@ class VideoAndCartoonService(private val newsService: NewsService) {
                     sourceHandle = item.sourceName,
                     sourceUrl = item.url,
                     imageUrl = resolvedImg,
-                    localDrawableId = if (resolvedImg == null) {
-                        when (idx % 3) {
-                            0 -> R.drawable.img_cartoon_assembly_1796537179012
-                            1 -> R.drawable.img_cartoon_metro_1796537177960
-                            else -> R.drawable.img_cartoon_monsoon_1796537177548
-                        }
-                    } else null,
+                    localDrawableId = if (resolvedImg == null) fallbackDrawable else null,
                     tag = "Live Satire",
                     publishedAtMillis = item.publishedAtMillis
                 )
@@ -192,7 +228,7 @@ class VideoAndCartoonService(private val newsService: NewsService) {
             emptyList()
         }
 
-        curated + liveCartoonStories
+        (curated + liveCartoonStories).distinctBy { it.id }.sortedByDescending { it.publishedAtMillis }
     }
 
     private fun fetchCartoonRssItems(url: String): List<com.example.model.NewsArticle> {

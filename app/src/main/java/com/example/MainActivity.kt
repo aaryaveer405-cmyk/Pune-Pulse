@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -108,27 +109,41 @@ fun PunePulseRoot(viewModel: PunePulseViewModel = viewModel()) {
     ) {
         val palette = LocalMoodPalette.current
 
-        when {
-            !splashDone -> {
-                SplashScreen(
-                    userName = prefs.userName,
-                    splashGreetingEnabled = prefs.splashGreetingEnabled,
-                    appLanguage = prefs.appLanguage,
-                    onFinished = { splashDone = true }
-                )
-            }
+        val rootPhase = when {
+            !splashDone -> "splash"
+            !prefs.onboardingDone -> "onboarding"
+            else -> "main"
+        }
 
-            !prefs.onboardingDone -> {
-                OnboardingScreen(
-                    onPreviewMood = { previewMood = it },
-                    onComplete = { name, age, appLang, newsLang, mood ->
-                        previewMood = null
-                        viewModel.completeOnboarding(name, age, appLang, newsLang, mood)
-                    }
-                )
-            }
+        AnimatedContent(
+            targetState = rootPhase,
+            transitionSpec = {
+                fadeIn(tween(420, easing = FastOutSlowInEasing))
+                    .togetherWith(fadeOut(tween(320, easing = FastOutSlowInEasing)))
+            },
+            label = "root_phase"
+        ) { phase ->
+            when (phase) {
+                "splash" -> {
+                    SplashScreen(
+                        userName = prefs.userName,
+                        splashGreetingEnabled = prefs.splashGreetingEnabled,
+                        appLanguage = prefs.appLanguage,
+                        onFinished = { splashDone = true }
+                    )
+                }
 
-            else -> {
+                "onboarding" -> {
+                    OnboardingScreen(
+                        onPreviewMood = { previewMood = it },
+                        onComplete = { name, age, appLang, newsLang, mood ->
+                            previewMood = null
+                            viewModel.completeOnboarding(name, age, appLang, newsLang, mood)
+                        }
+                    )
+                }
+
+                else -> {
                 val topOverlay = overlayStack.lastOrNull()
 
                 Box(
@@ -199,6 +214,8 @@ fun PunePulseRoot(viewModel: PunePulseViewModel = viewModel()) {
                                     CartoonsScreen(
                                         cartoons = cartoons,
                                         appLanguage = prefs.appLanguage,
+                                        isRefreshing = isRefreshing,
+                                        onRefresh = { viewModel.refreshCartoons() },
                                         onBack = { overlayStack.removeLastOrNull() }
                                     )
                                 }
@@ -398,7 +415,10 @@ fun PunePulseRoot(viewModel: PunePulseViewModel = viewModel()) {
                         }
                     }
                 }
+                }
             }
         }
     }
 }
+
+
