@@ -139,9 +139,11 @@ jobs:
           with open("README.md", "r", encoding="utf-8") as f:
               content = f.read()
 
+          badge_version = version.replace("-", "--")
+
           block = textwrap.dedent(f"""\
           <!-- DOWNLOAD_BADGES_START -->
-          [![Download APK](https://img.shields.io/badge/Download_APK-v{version}_({apk_name})-FF7A00?style=for-the-badge&logo=android&logoColor=white)]({apk_url})
+          [![Download APK](https://img.shields.io/badge/Download_APK-v{badge_version}-FF7A00?style=for-the-badge&logo=android&logoColor=white)]({apk_url})
           [![Latest Release](https://img.shields.io/badge/GitHub-Releases-111111?style=for-the-badge&logo=github)](https://github.com/{repo}/releases/latest)
           [![Build Workflow](https://img.shields.io/badge/Actions-Build_APK-22C55E?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/{repo}/actions)
           <!-- DOWNLOAD_BADGES_END -->""")
